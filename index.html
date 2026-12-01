@@ -34,7 +34,6 @@
     <nav class="wrap" aria-label="Main navigation">
       <a class="logo" href="./" aria-label="ETAi home">ETA<span>i</span></a>
       <div class="nav-right">
-        <span class="page-eta" title="Time left to the end of this page"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><line class="hand" x1="8" y1="8" x2="8" y2="3.5"/></svg><span class="num" id="pageEta">1:30 left</span></span>
         <div class="navlinks"><a href="about.html">About</a><a href="#contact">Contact</a></div>
       </div>
     </nav>
@@ -101,8 +100,8 @@
                 <div class="ui-summary"><span>▥ <b>Task board</b></span><span class="sep"></span><span class="num" id="uiSummary">4 tracked · 1 running</span><span class="ui-filter">≡ All projects ⌄</span></div>
                 <div class="ui-board">
                   <div class="ui-col" id="colTrack">
-                    <div class="ui-col-head"><span class="ic">◎</span>Tracking<span class="ui-count">1</span><span class="end">+</span></div>
-                    <article class="tcard"><div class="tcard-title">Plan full-stack development<span class="kebab">⋮</span></div><p class="tcard-sub">Waiting for the next request</p><div class="tcard-foot">◎ 7 tasks observed</div></article>
+                    <div class="ui-col-head"><span class="ic">◎</span>Tracking<span class="ui-count" id="trackCount">1</span><span class="end">+</span></div>
+                    <div class="ui-list"><article class="tcard"><div class="tcard-title"><span class="t">Plan full-stack development</span><span class="kebab">⋮</span></div><p class="tcard-sub">Waiting for the next request</p><div class="tcard-foot">◎ 7 tasks observed</div></article></div>
                     <div class="ui-drop"><b>+</b>Drag a conversation here<small>or click to choose from your sidebar</small></div>
                     <p class="ui-col-note">▯ Only tracked conversations get estimates</p>
                   </div>
@@ -129,7 +128,7 @@
         </div>
 
         <div class="stage-foot">
-          <span>Interactive preview · times are illustrative</span>
+          <span>Try it: type in Codex, then click <b class="ok-hint">✓</b> on a finished task to send it back to Tracking.</span>
           <button class="ff" id="ffBtn" type="button"><span class="ff-fill"></span><span class="ff-label"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 3.5v9l6.5-4.5zM8 3.5v9l6.5-4.5z"/></svg>Hold to fast-forward time</span></button>
         </div>
       </div>

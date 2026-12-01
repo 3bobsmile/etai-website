@@ -12,47 +12,110 @@
   <link rel="stylesheet" href="styles.css">
   <script>document.documentElement.classList.add('js')</script>
 </head>
-<body>
+<body class="about">
   <header class="topbar">
     <nav class="wrap" aria-label="Main navigation">
       <a class="logo" href="./" aria-label="ETAi home">ETA<span>i</span></a>
-      <div class="nav-right">
-        <span class="page-eta" title="Time left to the end of this page"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><line class="hand" x1="8" y1="8" x2="8" y2="3.5"/></svg><span class="num" id="pageEta">1:30 left</span></span>
-        <div class="navlinks"><a href="about.html" aria-current="page">About</a><a href="./#contact">Contact</a></div>
-      </div>
+      <div class="navlinks"><a href="about.html" aria-current="page">About</a><a href="./#contact">Contact</a></div>
     </nav>
   </header>
 
   <main>
-    <section class="about-hero">
-      <div class="wrap">
-        <p class="eyebrow" data-reveal>About ETAi</p>
-        <h1 data-reveal style="--d:80ms">Waiting on AI shouldn’t be a <span class="hl">guessing game.</span></h1>
-        <p class="lede" data-reveal style="--d:160ms">ETAi is a workspace that shows what your AI agents are working on, how far along they are, and roughly when they’ll be done.</p>
+    <!-- 01: hero with a hanging project pass -->
+    <section class="ab-hero">
+      <div class="wrap ab-hero-grid">
+        <div class="ab-hero-copy">
+          <p class="sheet" data-reveal><b>01</b> / 04 · About</p>
+          <h1 data-reveal style="--d:80ms">Waiting on AI shouldn’t be a <span class="hl">guessing game.</span></h1>
+          <p class="lede" data-reveal style="--d:160ms">ETAi is a small team building a calmer way to work with AI agents. See what’s running, how far along it is, and roughly when it’ll be done.</p>
+          <ul class="pass-tips" data-reveal style="--d:240ms"><li>✳ Drag the pass</li><li>✳ Click and hold to stamp it</li></ul>
+        </div>
+        <div class="pass-anchor" aria-label="ETAi project pass">
+          <div class="pass-rig" id="passRig">
+            <svg class="strap" viewBox="0 0 380 150" preserveAspectRatio="none" aria-hidden="true"><path d="M190 0 L158 150 M190 0 L222 150"/></svg>
+            <div class="pass">
+              <div class="pass-clip"></div>
+              <div class="pass-top"><span>ETAi · Project pass</span><span class="num">№ 0001</span></div>
+              <div class="pass-main">
+                <div class="pass-face" aria-hidden="true">
+                  <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="36"/><line class="h-hour" x1="50" y1="50" x2="50" y2="30"/><line class="h-min" x1="50" y1="50" x2="50" y2="20"/><circle class="h-dot" cx="50" cy="50" r="3"/></svg>
+                  <span>ETA</span>
+                </div>
+                <div class="pass-info">
+                  <div class="logo pass-logo">ETA<span>i</span></div>
+                  <p class="pass-role">Runtime ETA for AI agents</p>
+                  <dl>
+                    <div><dt>Field</dt><dd>Agent runtime</dd></div>
+                    <div><dt>Built for</dt><dd>Codex</dd></div>
+                    <div><dt>Since</dt><dd>2026</dd></div>
+                    <div><dt>Status</dt><dd><i></i>In progress</dd></div>
+                  </dl>
+                </div>
+              </div>
+              <div class="barcode" aria-hidden="true"></div>
+              <div class="pass-foot"><span>Valid until: it’s done</span><span>*ETAI-2026*</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="hold-ring" id="holdRing" aria-hidden="true"></div>
+
+    <!-- 02: the problem, told as a log -->
+    <section class="afternoon" id="afternoon">
+      <div class="wrap af-grid">
+        <div class="af-clock-wrap">
+          <p class="sheet"><b>02</b> / 04 · The problem</p>
+          <h2>A familiar afternoon.</h2>
+          <div class="af-clock num" id="aClock" aria-hidden="true">00:00</div>
+          <p class="af-label" id="aClockLabel">Elapsed</p>
+        </div>
+        <ol class="log">
+          <li class="log-line" data-t="00:00"><time>00:00</time><p>You ask Codex to refactor the auth module.</p></li>
+          <li class="log-line" data-t="00:40"><time>00:40</time><p>It starts working. You wait.</p></li>
+          <li class="log-line" data-t="02:15"><time>02:15</time><p>Still going. You check the terminal again.</p></li>
+          <li class="log-line" data-t="05:30"><time>05:30</time><p>You switch to email. Just for a minute.</p></li>
+          <li class="log-line" data-t="18:20"><time>18:20</time><p>You remember Codex.</p></li>
+          <li class="log-line late" data-t="18:21" data-tone="late" data-label="Finished 12 min ago"><time>18:21</time><p>It finished twelve minutes ago. Nobody noticed.</p></li>
+          <li class="log-line etai" data-t="06:12" data-tone="good" data-label="With ETAi"><time>06:12</time><p>With ETAi, you knew it would take about six minutes, and a mini popup told you the moment it was done.</p></li>
+        </ol>
       </div>
     </section>
 
+    <!-- 03: why -->
     <section class="about-story">
       <div class="wrap">
-        <h2 data-reveal>Why we’re building it</h2>
+        <div><p class="sheet" data-reveal><b>03</b> / 04 · Why</p><h2 data-reveal>Why we’re building it</h2></div>
         <div class="prose" data-reveal style="--d:120ms">
-          <p>AI coding agents like Codex can now take on real work: refactors, test suites, whole features. But once you hit enter, you’re left guessing. <strong>Is this a thirty-second job or a twenty-minute one?</strong></p>
-          <p>So you keep checking the terminal. Or you switch to something else and forget to come back. Either way, the time you saved by handing work to an agent quietly leaks away.</p>
-          <p>ETAi started from that small, everyday frustration. We wanted one calm place to see what’s running, how far along it is, and when it will probably finish, so you can trust the agent to work and spend your attention elsewhere.</p>
+          <p>AI agents can now take on real work: refactors, test suites, whole features. Handing work off should save time. But without knowing <strong>how long it will take</strong>, that time quietly leaks away into checking, waiting, and forgetting.</p>
+          <p>ETAi started from that small, everyday frustration. We want one calm place to see what’s running and when it will probably finish, so you can trust the agent to work and spend your attention elsewhere.</p>
         </div>
       </div>
     </section>
 
+    <!-- 04: values as tickets -->
     <section class="values">
       <div class="wrap">
         <div class="section-head" data-reveal>
-          <p class="eyebrow">What we care about</p>
-          <h2>Built around a few simple ideas.</h2>
+          <p class="sheet"><b>04</b> / 04 · What we care about</p>
+          <h2>Three things we hold to.</h2>
         </div>
         <div class="value-grid">
-          <article class="value" data-reveal><div class="n">01</div><h3>Clarity over noise</h3><p>Only the sessions you choose to track. No dashboards full of numbers you didn’t ask for.</p></article>
-          <article class="value" data-reveal style="--d:100ms"><div class="n">02</div><h3>Honest estimates</h3><p>An ETA is an estimate, and we label it that way. We study how long real agent work takes so our estimates keep getting better.</p></article>
-          <article class="value" data-reveal style="--d:200ms"><div class="n">03</div><h3>Your time, back</h3><p>The goal isn’t to make you watch more closely. It’s to let you look away and come back at the right moment.</p></article>
+          <article class="ticket-card" data-tilt data-reveal>
+            <div class="tk-top"><span>№ 01</span><span>Clarity</span></div>
+            <h3>Clarity over noise</h3><p>Only the sessions you choose to track. No dashboards full of numbers you didn’t ask for.</p>
+            <div class="tk-perf"></div><div class="tk-foot"><span class="barcode sm"></span><span>ETAI-V01</span></div>
+          </article>
+          <article class="ticket-card" data-tilt data-reveal style="--d:100ms">
+            <div class="tk-top"><span>№ 02</span><span>Honesty</span></div>
+            <h3>Honest estimates</h3><p>An ETA is an estimate, and we label it that way. We study how long real agent work takes so our estimates keep getting better.</p>
+            <div class="tk-perf"></div><div class="tk-foot"><span class="barcode sm"></span><span>ETAI-V02</span></div>
+          </article>
+          <article class="ticket-card" data-tilt data-reveal style="--d:200ms">
+            <div class="tk-top"><span>№ 03</span><span>Time</span></div>
+            <h3>Your time, back</h3><p>The goal isn’t to make you watch more closely. It’s to let you look away and come back at the right moment.</p>
+            <div class="tk-perf"></div><div class="tk-foot"><span class="barcode sm"></span><span>ETAI-V03</span></div>
+          </article>
         </div>
       </div>
     </section>
