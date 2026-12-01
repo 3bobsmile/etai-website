@@ -10,9 +10,24 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  <script>document.documentElement.classList.add('js')</script>
+  <script>
+    (function(){var r=document.documentElement;r.classList.add('js');
+      try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches){r.classList.add('loading');setTimeout(function(){r.classList.remove('loading');r.classList.add('ready')},7000);}}catch(e){}})();
+  </script>
 </head>
 <body class="about">
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="ticket">
+      <div class="ticket-head"><span class="logo">ETA<span>i</span></span><span class="ticket-id">Task #0002</span></div>
+      <div class="t-row"><span>Task</span><b>Load the About page</b><em>OK</em></div>
+      <div class="t-row"><span>Source</span><b>Your browser</b><em>OK</em></div>
+      <div class="t-row"><span>Estimate</span><b class="num">1.6 s</b><em>OK</em></div>
+      <div class="t-big num" id="ldLeft">1.6s</div>
+      <div class="t-bar"><span id="ldBar"></span></div>
+      <div class="t-foot num"><span id="ldStatus">Running</span><span id="ldPct">0%</span></div>
+      <div class="stamp"><span>✓</span>Arrived</div>
+    </div>
+  </div>
   <header class="topbar">
     <nav class="wrap" aria-label="Main navigation">
       <a class="logo" href="./" aria-label="ETAi home">ETA<span>i</span></a>
@@ -28,7 +43,7 @@
           <p class="sheet" data-reveal><b>01</b> / 04 · About</p>
           <h1 data-reveal style="--d:80ms">Waiting on AI shouldn’t be a <span class="hl">guessing game.</span></h1>
           <p class="lede" data-reveal style="--d:160ms">ETAi is a small team building a calmer way to work with AI agents. See what’s running, how far along it is, and roughly when it’ll be done.</p>
-          <ul class="pass-tips" data-reveal style="--d:240ms"><li>✳ Drag the pass</li><li>✳ Click and hold to stamp it</li></ul>
+          <ul class="pass-tips" data-reveal style="--d:240ms"><li>✳ Click and hold the pass to stamp it</li></ul>
         </div>
         <div class="pass-anchor" aria-label="ETAi project pass">
           <div class="pass-rig" id="passRig">

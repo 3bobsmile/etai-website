@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="styles.css">
   <script>
     (function(){var r=document.documentElement;r.classList.add('js');
-      try{if(!sessionStorage.getItem('etai-loaded')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){r.classList.add('loading');setTimeout(function(){r.classList.remove('loading');r.classList.add('ready')},7000);}}catch(e){}})();
+      try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches){r.classList.add('loading');setTimeout(function(){r.classList.remove('loading');r.classList.add('ready')},7000);}}catch(e){}})();
   </script>
 </head>
 <body>
@@ -54,7 +54,8 @@
           <input id="waitlistEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
           <button class="btn btn-blue" type="submit">Join the waitlist</button>
         </form>
-        <p class="form-msg intro-item" id="waitlistMsg" aria-live="polite">One email when the beta opens. Nothing else.</p>
+        <p class="form-msg intro-item" id="waitlistMsg" aria-live="polite"></p>
+        <a class="scroll-cue intro-item" href="#stage" aria-label="Scroll to the preview"><span></span>See it in action</a>
       </div>
 
       <div class="wrap stage intro-item" id="stage">

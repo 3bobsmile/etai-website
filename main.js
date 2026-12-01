@@ -5,7 +5,6 @@
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-  const easeOut = t => 1 - Math.pow(1 - t, 3);
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const raf = fn => requestAnimationFrame(fn);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -205,29 +204,50 @@
     }
     if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(stage);
 
-    /* Assembly: the app's parts start scattered and come together as you scroll. */
-    const pieces = [...$$('.ui-side > *'), $('.ui-top'), $('.ui-head'), $('.ui-summary'), ...$$('.ui-col'), codex];
+    /* Assembly: parts fly in a few at a time ("ta-da-da-da") as you scroll into the preview. */
+    const sideKids = $$('.ui-side > *');
+    const waves = [
+      [...sideKids.slice(0, 3)],                       // logo, search, all conversations
+      [...sideKids.slice(3)],                          // projects, recent, footer
+      [$('.ui-top')],
+      [$('.ui-head'), $('.ui-summary')],
+      [...$$('.ui-col')],
+      [codex]
+    ];
     let sd = 11; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
-    pieces.forEach((el, i) => {
-      const side = el.closest('.ui-side');
-      el._a = { dx: side ? -260 - rnd() * 260 : (rnd() - .35) * 640, dy: 140 + rnd() * 420, r: (rnd() - .5) * 46, d: rnd() * .4 };
-      if (el.classList.contains('ui-col')) el._a = { dx: (i % 3 - 1) * 260, dy: 360 + rnd() * 200, r: (rnd() - .5) * 30, d: .25 + rnd() * .2 };
-      if (el === codex) el._a = { dx: -420, dy: 120, r: -14, d: .05 };
-    });
-    let assembled = false;
+    waves.forEach((group, wi) => group.forEach((el, i) => {
+      let dx, dy, r;
+      if (wi < 2) { dx = -380 - rnd() * 320; dy = (rnd() - .5) * 260; r = (rnd() - .5) * 40; }
+      else if (wi === 2) { dx = 120; dy = -260; r = 6; }
+      else if (wi === 3) { dx = 420 + rnd() * 200; dy = -60 + i * 80; r = 14 - i * 22; }
+      else if (wi === 4) { dx = (i - 1) * 300; dy = 520 + i * 60; r = (i - 1) * 18 + 6; }
+      else { dx = -520; dy = 260; r = -18; }
+      el.classList.add('asm-piece');
+      el.style.setProperty('--dx', dx.toFixed(0) + 'px'); el.style.setProperty('--dy', dy.toFixed(0) + 'px');
+      el.style.setProperty('--r', r.toFixed(1) + 'deg'); el.style.setProperty('--dl', i * 90 + 'ms');
+    }));
+    const STEPS = waves.length + 1;                   // step 0 = nothing; step 1 = the empty frame
+    let shown = 0, target = 0, stepTimer = null;
+    const applyStep = n => {
+      frame.classList.toggle('shell-in', n > 0);
+      waves.forEach((g, i) => g.forEach(el => el.classList.toggle('in', n > i + 1)));
+      frame.classList.toggle('assembling', n < STEPS);
+    };
+    const stepToward = () => {
+      if (shown === target) { stepTimer = null; return; }
+      shown += shown < target ? 1 : -1; applyStep(shown);
+      stepTimer = setTimeout(stepToward, shown < target ? 280 : 90);
+    };
     function assemble() {
-      if (reduced || !wide()) { if (!assembled) { pieces.forEach(el => { el.style.transform = el.style.opacity = ''; }); frame.style.setProperty('--asm', 1); frame.classList.remove('assembling'); assembled = true; } return; }
-      assembled = false;
+      const on = !reduced && wide();
+      stage.classList.toggle('asm-on', on);
+      if (!on) { target = shown = STEPS; applyStep(STEPS); return; }
       const r = frame.getBoundingClientRect();
-      const p = clamp((innerHeight * .98 - r.top) / (innerHeight * .78));
-      frame.style.setProperty('--asm', easeOut(clamp(p * 1.3)).toFixed(3));
-      frame.classList.toggle('assembling', p < 1);
-      pieces.forEach(el => {
-        const a = el._a, k = 1 - easeOut(clamp((p - a.d) / (1 - a.d)));
-        el.style.transform = k < .001 ? '' : `translate(${(a.dx * k).toFixed(1)}px,${(a.dy * k).toFixed(1)}px) rotate(${(a.r * k).toFixed(2)}deg)`;
-        el.style.opacity = k < .001 ? '' : (1 - k * .85).toFixed(3);
-      });
+      const p = clamp((innerHeight * .92 - r.top) / (innerHeight * .7));
+      target = p <= 0 ? 0 : Math.min(STEPS, 1 + Math.floor(p / .13));
+      if (!stepTimer && shown !== target) stepToward();
     }
+    applyStep(0);
     scrollFns.push(assemble);
 
     return { begin() { last = performance.now(); raf(loop); if (!reduced) scheduleAuto(); } };
@@ -256,7 +276,6 @@
     loader.classList.add('done');
     await wait(750);
     loader.classList.add('out');
-    try { sessionStorage.setItem('etai-loaded', '1'); } catch {}
     await wait(250); begin();
     await wait(700); root.classList.remove('loading');
   }
@@ -292,60 +311,30 @@
     });
   }
 
-  /* ---------- About: hanging project pass (drag to swing, hold to stamp) ---------- */
+  /* ---------- About: project pass (click and hold to stamp) ---------- */
   const rig = $('#passRig');
   if (rig) {
-    const card = $('.pass', rig);
-    let th = reduced ? 0 : .32, w = 0, dragging = false, lastT = performance.now(), lastMouse = null;
+    const card = $('.pass', rig), ring = $('#holdRing');
     const STAMPS = [['Arrived', 'green'], ['On time', 'blue'], ['Approved', 'green'], ['Done', 'blue']];
-    let stampIdx = 0, holdTimer = null, start = null, ring = $('#holdRing');
-    const pivot = () => { const r = rig.parentElement.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top }; };
-
-    function tick(now) {
-      const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
-      if (!dragging) { w += (-24 * Math.sin(th) - 1.6 * w) * dt; th += w * dt; }
-      rig.style.transform = `rotate(${th}rad)`;
-      raf(tick);
-    }
-    if (!reduced) raf(tick);
-
-    // Mouse movement nearby nudges the pass like a breeze.
-    rig.parentElement.parentElement.addEventListener('pointermove', e => {
-      if (dragging || reduced) return;
-      if (lastMouse) w += clamp((e.clientX - lastMouse) * .012, -.5, .5);
-      lastMouse = e.clientX;
-    });
-
+    let stampIdx = 0, holdTimer = null;
     card.addEventListener('pointerdown', e => {
       e.preventDefault();
-      card.setPointerCapture(e.pointerId);
-      start = { x: e.clientX, y: e.clientY, t: performance.now(), mode: 'hold' };
-      ring.style.left = e.clientX + 'px'; ring.style.top = e.clientY + 'px'; ring.classList.add('on');
-      holdTimer = setTimeout(() => { if (start && start.mode === 'hold') { stamp(e.clientX, e.clientY); start.mode = 'done'; } ring.classList.remove('on'); }, 600);
+      const x = e.clientX, y = e.clientY;
+      ring.style.left = x + 'px'; ring.style.top = y + 'px';
+      ring.classList.remove('on'); ring.offsetHeight; ring.classList.add('on');
+      holdTimer = setTimeout(() => { stamp(x, y); ring.classList.remove('on'); }, 600);
     });
-    card.addEventListener('pointermove', e => {
-      if (!start) return;
-      if (start.mode === 'hold' && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 6) { start.mode = 'drag'; clearTimeout(holdTimer); ring.classList.remove('on'); dragging = true; card.classList.add('grab'); }
-      if (start.mode === 'drag') {
-        const p = pivot(), nt = clamp(Math.atan2(-(e.clientX - p.x), e.clientY - p.y), -1.1, 1.1);
-        w = (nt - th) / .016; th = nt;
-      }
-    });
-    const end = () => { clearTimeout(holdTimer); ring.classList.remove('on'); if (dragging) { w = clamp(w, -8, 8); dragging = false; card.classList.remove('grab'); } start = null; };
-    card.addEventListener('pointerup', end); card.addEventListener('pointercancel', end);
-
+    const cancel = () => { clearTimeout(holdTimer); ring.classList.remove('on'); };
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => card.addEventListener(ev, cancel));
     function stamp(cx, cy) {
-      // Convert the screen point into the card's own (unrotated) coordinates.
-      const p = pivot(), dx = cx - p.x, dy = cy - p.y, c = Math.cos(-th), s = Math.sin(-th);
-      const lx = dx * c - dy * s, ly = dx * s + dy * c;
-      const x = lx + card.offsetWidth / 2, y = ly - card.offsetTop;
+      const b = card.getBoundingClientRect();
       const [label, tone] = STAMPS[stampIdx++ % STAMPS.length];
       const el = document.createElement('div');
       el.className = `pass-stamp ${tone}`; el.innerHTML = `<span>✓</span>${label}`;
-      el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.setProperty('--r', (Math.random() * 40 - 20) + 'deg');
+      el.style.left = cx - b.left + 'px'; el.style.top = cy - b.top + 'px'; el.style.setProperty('--r', (Math.random() * 40 - 20) + 'deg');
       card.append(el);
       $$('.pass-stamp', card).slice(0, -5).forEach(s => s.remove());
-      w += (Math.random() - .5) * 1.2;
+      card.classList.remove('thud'); card.offsetHeight; card.classList.add('thud');
     }
   }
 
