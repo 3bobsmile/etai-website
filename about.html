@@ -97,13 +97,34 @@
       </div>
     </section>
 
-    <!-- 03: why -->
-    <section class="about-story">
-      <div class="wrap">
-        <div><p class="sheet" data-reveal><b>03</b> / 04 · Why</p><h2 data-reveal>Why we’re building it</h2></div>
-        <div class="prose" data-reveal style="--d:120ms">
-          <p>AI agents can now take on real work: refactors, test suites, whole features. Handing work off should save time. But without knowing <strong>how long it will take</strong>, that time quietly leaks away into checking, waiting, and forgetting.</p>
-          <p>ETAi started from that small, everyday frustration. We want one calm place to see what’s running and when it will probably finish, so you can trust the agent to work and spend your attention elsewhere.</p>
+    <!-- 03: why, as a drive (navigation predicts arrival; ETAi predicts when work is done) -->
+    <section class="drive" id="drive" aria-labelledby="driveTitle">
+      <div class="drive-sticky">
+        <canvas class="drive-canvas" id="driveCanvas" aria-hidden="true"></canvas>
+        <div class="drive-intro" id="driveIntro">
+          <p class="sheet"><b>03</b> / 04 · Why</p>
+          <h2 id="driveTitle">Why we’re building it</h2>
+          <p>One of our teammates put it simply: <em>“It’s navigation, but for AI work.”</em></p>
+          <span class="drive-hint">Scroll to drive ↓</span>
+        </div>
+        <div class="nav-card" id="navCard" aria-hidden="true">
+          <span class="nav-arrow">↑</span>
+          <div><b class="num" id="navDist">Start</b><span id="navTitle">Head toward the first sign</span><small id="navDetail">Scroll to keep driving.</small></div>
+        </div>
+        <ol class="signs" id="signs">
+          <li class="sign" data-side="1"><span class="sign-num">01</span><b>AI agents do real work now</b><small>Refactors, test suites, whole features. Handing work to an agent should free up your time.</small></li>
+          <li class="sign" data-side="-1"><span class="sign-num">02</span><b>But nobody tells you how long</b><small>Once you hit enter, you’re guessing. Thirty seconds? Twenty minutes?</small></li>
+          <li class="sign" data-side="1"><span class="sign-num">03</span><b>So the time quietly leaks away</b><small>You keep checking the terminal. Or you switch tabs and forget to come back.</small></li>
+          <li class="sign" data-side="-1"><span class="sign-num">04</span><b>Maps solved this for driving</b><small>You never wonder when you’ll get there. The map tells you, and updates as you go.</small></li>
+          <li class="sign" data-side="1"><span class="sign-num">05</span><b>ETAi does it for AI work</b><small>An estimated finish time for every task, and a heads-up the moment it’s done.</small></li>
+        </ol>
+        <div class="destination" id="destination" aria-hidden="true"><span>Destination</span><b>Your time, back.</b></div>
+        <div class="dash" aria-hidden="true">
+          <svg class="wheel" viewBox="0 0 200 200"><circle cx="100" cy="100" r="86"/><path d="M14 104 Q100 120 186 104"/><circle class="hub" cx="100" cy="112" r="20"/></svg>
+          <div class="gps">
+            <svg class="gps-map" viewBox="0 0 120 80"><path class="gps-road" d="M10 70 C 30 70, 30 40, 55 40 S 80 12, 110 10"/><path class="gps-route" id="gpsRoute" d="M10 70 C 30 70, 30 40, 55 40 S 80 12, 110 10"/><circle class="gps-car" id="gpsCar" cx="10" cy="70" r="5"/><circle class="gps-dest" cx="110" cy="10" r="4"/></svg>
+            <div class="gps-info"><small>ETAi Navigation</small><b class="num" id="gpsEta">ETA 4 min</b><span class="num" id="gpsDist">2.4 km · Your time, back</span></div>
+          </div>
         </div>
       </div>
     </section>

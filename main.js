@@ -356,6 +356,132 @@
     } else setActive(lines[lines.length - 1]);
   }
 
+  /* ---------- About: the drive (scroll = driving; reasons are road signs) ---------- */
+  const drive = $('#drive');
+  if (drive && !reduced) {
+    drive.classList.add('live');
+    const cv = $('#driveCanvas'), ctx = cv.getContext('2d'), signs = $$('.sign', drive);
+    const N = signs.length, GAP = 26, FIRST = 20, CAM_H = 1.2;
+    const signZ = signs.map((_, i) => FIRST + i * GAP);
+    const navTitle = $('#navTitle'), navDetail = $('#navDetail'), navDist = $('#navDist'), navCard = $('#navCard');
+    const route = $('#gpsRoute'), car = $('#gpsCar'), routeLen = route.getTotalLength();
+    route.style.strokeDasharray = routeLen; route.style.strokeDashoffset = routeLen;
+    let W = 0, H = 0, hy = 0, f = 1, xs = 1, mobile = false, panelH = signs.map(() => 120), READ_FAR = 7, READ_NEAR = 4.4;
+
+    function size() {
+      const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+      W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      hy = H * .42; f = (H - hy) / CAM_H; mobile = W < 700; xs = mobile ? .5 : 1;
+      READ_FAR = mobile ? 4.6 : 7; READ_NEAR = mobile ? 3.2 : 4.4;
+      panelH = signs.map(s => s.offsetHeight);
+    }
+
+    // Scroll progress → distance driven. The car eases off while each sign is readable.
+    function distanceAt(p) {
+      const introEnd = .06, outroStart = .88, span = (outroStart - introEnd) / N;
+      if (p <= introEnd) return 0;
+      let prevP = introEnd, prevD = 0;
+      for (let i = 0; i < N; i++) {
+        const a = introEnd + span * i, readStart = a + span * .32, readEnd = a + span;
+        const dFar = signZ[i] - READ_FAR, dNear = signZ[i] - READ_NEAR;
+        if (p <= readStart) return prevD + (dFar - prevD) * ease((p - prevP) / (readStart - prevP));
+        if (p <= readEnd) return dFar + (dNear - dFar) * ((p - readStart) / (readEnd - readStart));
+        prevP = readEnd; prevD = dNear;
+      }
+      return prevD + (signZ[N - 1] + 16 - prevD) * ease(clamp((p - outroStart) / (1 - outroStart)));
+    }
+
+    const px = (x, z) => W / 2 + x * xs * f / z;
+    const py = (y, z) => hy + (CAM_H - y) * f / z;
+    function quad(x0, x1, z0, z1, color) {
+      ctx.fillStyle = color; ctx.beginPath();
+      ctx.moveTo(px(x0, z0), py(0, z0)); ctx.lineTo(px(x1, z0), py(0, z0));
+      ctx.lineTo(px(x1, z1), py(0, z1)); ctx.lineTo(px(x0, z1), py(0, z1)); ctx.closePath(); ctx.fill();
+    }
+
+    function draw(d) {
+      const sky = ctx.createLinearGradient(0, 0, 0, hy);
+      sky.addColorStop(0, '#dfeaff'); sky.addColorStop(1, '#f7faff');
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, W, hy + 1);
+      // soft hills on the horizon
+      ctx.fillStyle = '#e6eef9';
+      [[.18, .16], [.42, .1], [.7, .14], [.92, .09]].forEach(([cx, h]) => { ctx.beginPath(); ctx.ellipse(W * cx, hy, W * .2, H * h, 0, Math.PI, 0); ctx.fill(); });
+      const ground = ctx.createLinearGradient(0, hy, 0, H);
+      ground.addColorStop(0, '#eef3f8'); ground.addColorStop(1, '#f6f8fb');
+      ctx.fillStyle = ground; ctx.fillRect(0, hy, W, H - hy);
+      const ZN = .9, ZF = 400;
+      quad(-3.4, 3.4, ZN, ZF, '#dde3ec');                       // road
+      quad(-3.4, -3.2, ZN, ZF, '#c3ccd8'); quad(3.2, 3.4, ZN, ZF, '#c3ccd8'); // edges
+      const DASH = 4, LEN = 1.7, off = d % DASH;
+      for (let k = 0; k < 60; k++) {                               // lane dashes
+        const z0 = k * DASH - off; if (z0 + LEN < ZN) continue;
+        const a = Math.max(z0, ZN), b = z0 + LEN;
+        quad(-1.18, -1.06, a, b, '#ffffff'); quad(1.06, 1.18, a, b, '#ffffff');
+      }
+      const POST = 7, poff = d % POST;                             // roadside posts
+      for (let k = 0; k < 30; k++) {
+        const z = k * POST - poff + 2; if (z < ZN) continue;
+        [-5.2, 5.2].forEach(x => {
+          const w = Math.max(1, .12 * f / z), top = py(1.1, z), bot = py(0, z);
+          ctx.fillStyle = 'rgba(160,172,188,' + Math.min(1, 6 / z) + ')';
+          ctx.fillRect(px(x, z) - w / 2, top, w, bot - top);
+        });
+      }
+      // horizon haze
+      const haze = ctx.createLinearGradient(0, hy - 30, 0, hy + 60);
+      haze.addColorStop(0, 'rgba(247,250,255,0)'); haze.addColorStop(.4, 'rgba(247,250,255,.9)'); haze.addColorStop(1, 'rgba(247,250,255,0)');
+      ctx.fillStyle = haze; ctx.fillRect(0, hy - 30, W, 90);
+    }
+
+    function placeSigns(d) {
+      const legPx = 1.9 * 460 / 4.5;
+      let active = -1;
+      signs.forEach((el, i) => {
+        const z = signZ[i] - d, side = +el.dataset.side;
+        if (z < .9 || z > 90) { el.style.opacity = 0; return; }
+        const x = side * (mobile ? .5 : 4.2), gx = px(x, z), gy = py(0, z);
+        const s = (f / z) * 4.5 / 460 * (mobile ? .5 : 1);
+        el.style.transform = `translate(${gx - 230}px,${gy - panelH[i] - legPx}px) scale(${s})`;
+        el.style.opacity = clamp((z - 1.3) / 1.6) * clamp((80 - z) / 30);
+        el.style.zIndex = Math.round(1000 - z * 5);
+        if (active < 0 && z > READ_NEAR - .6) active = i;
+      });
+      return active;
+    }
+
+    let lastActive = -2;
+    function update() {
+      const r = drive.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight) return;
+      const p = clamp(-r.top / (drive.offsetHeight - innerHeight));
+      const d = distanceAt(p);
+      draw(d);
+      const active = placeSigns(d);
+      $('#driveIntro').style.opacity = 1 - clamp((p - .015) / .045);
+      navCard.classList.toggle('on', p > .04 && p < .9);
+      if (active !== lastActive) {
+        lastActive = active;
+        if (active >= 0) { navTitle.textContent = $('b', signs[active]).textContent; navDetail.textContent = $('small', signs[active]).textContent; }
+        else { navTitle.textContent = 'Destination ahead'; navDetail.textContent = 'Your time, back.'; }
+        navCard.classList.remove('pop'); navCard.offsetHeight; navCard.classList.add('pop');
+      }
+      if (active >= 0) {
+        const z = signZ[active] - d, m = Math.max(0, Math.round((z - READ_FAR) * 25 / 10) * 10);
+        navDist.textContent = m <= 0 ? 'Now' : `${m} m`;
+      } else navDist.textContent = `${Math.max(0, Math.round((1 - p) * 2400 / 10) * 10)} m`;
+      const left = 1 - p;
+      $('#gpsEta').textContent = left < .03 ? 'You’re here' : `ETA ${Math.max(1, Math.ceil(left * 4))} min`;
+      $('#gpsDist').textContent = `${(left * 2.4).toFixed(1)} km · Your time, back`;
+      route.style.strokeDashoffset = routeLen * (1 - p);
+      const pt = route.getPointAtLength(routeLen * p); car.setAttribute('cx', pt.x); car.setAttribute('cy', pt.y);
+      $('#destination').classList.toggle('on', p > .92);
+    }
+    const resize = () => { size(); update(); };
+    addEventListener('resize', resize);
+    resize();
+    scrollFns.push(update);
+  }
+
   /* ---------- About: tickets tilt toward the pointer ---------- */
   if (!reduced) $$('[data-tilt]').forEach(el => {
     el.addEventListener('pointermove', e => {

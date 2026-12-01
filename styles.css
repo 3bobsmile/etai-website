@@ -502,3 +502,68 @@ html.js.ready .stage.intro-item{transition-delay:.5s}
 .stage.asm-on .asm-piece:not(.in){transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(.97);opacity:0}
 .waitlist{width:100%}
 @media(max-width:700px){.hero-intro{padding:8vh 0 14vh}}
+
+/* ---------- About: the drive ---------- */
+.drive{position:relative;background:#f6f9fd;padding:100px 0}
+.drive-sticky{position:relative}
+.drive-canvas,.nav-card,.dash,.destination{display:none}
+.drive-intro{width:min(var(--wrap),calc(100% - 48px));margin:0 auto 32px}
+.drive-intro h2{font-size:clamp(32px,4vw,52px)}
+.drive-intro p:not(.sheet){margin-top:14px;font-size:18px;color:var(--muted);max-width:560px}
+.drive-intro em{font-style:normal;font-weight:600;color:var(--ink)}
+.drive-hint{display:none}
+.signs{list-style:none;margin:0 auto;padding:0;width:min(var(--wrap),calc(100% - 48px));display:grid;gap:14px}
+.sign{position:relative;width:460px;max-width:100%;padding:20px 24px 22px;border-radius:12px;background:var(--blue);color:#fff;box-shadow:inset 0 0 0 3px #2d83f5,inset 0 0 0 5px #fff;text-align:left}
+.sign-num{display:block;font-size:12px;font-weight:700;letter-spacing:.14em;opacity:.8;margin-bottom:6px}
+.sign b{display:block;font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1.12}
+.sign small{display:block;margin-top:8px;font-size:15px;opacity:.9}
+
+/* live (motion) version */
+.drive.live{height:620vh;padding:0}
+.drive.live .drive-sticky{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.drive.live .drive-canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
+.drive.live .drive-intro{position:absolute;z-index:1200;left:0;right:0;top:16vh;margin:0 auto;text-align:center;pointer-events:none}
+.drive.live .drive-intro p:not(.sheet){margin:14px auto 0}
+.drive.live .drive-hint{display:inline-block;margin-top:22px;padding:7px 13px;border-radius:999px;background:#fff;border:1px solid var(--line-2);font-size:13px;font-weight:600;color:var(--blue)}
+.drive.live .signs{position:absolute;inset:0;width:auto;display:block}
+.drive.live .sign{position:absolute;left:0;top:0;width:460px;max-width:none;transform-origin:230px calc(100% + 194px);opacity:0;will-change:transform,opacity}
+.drive.live .sign small{display:none}
+.drive.live .sign:after{content:"";position:absolute;left:50%;top:100%;width:150px;height:194px;margin-left:-75px;background:linear-gradient(90deg,#a9b4c2 0 9px,transparent 9px calc(100% - 9px),#a9b4c2 calc(100% - 9px))}
+
+.drive.live .nav-card{display:flex;position:absolute;z-index:1300;top:84px;left:max(24px,calc(50% - 580px));width:min(400px,calc(100% - 48px));gap:14px;align-items:flex-start;padding:16px 18px;border-radius:16px;background:var(--ink-2);color:#fff;box-shadow:0 24px 50px -20px #0e111680;opacity:0;transform:translateY(-12px);transition:opacity .4s,transform .4s var(--ease)}
+.drive.live .nav-card.on{opacity:1;transform:none}
+.drive.live .nav-card.pop{animation:navPop .45s var(--spring)}
+@keyframes navPop{0%{transform:scale(.96)}100%{transform:none}}
+.nav-arrow{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:12px;background:var(--blue);font-size:22px;font-weight:700}
+.nav-card b{display:block;font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.nav-card span#navTitle{display:block;margin-top:4px;font-size:15px;font-weight:600;color:#fff}
+.nav-card small{display:block;margin-top:6px;font-size:13px;line-height:1.45;color:#aab3c0}
+
+.drive.live .dash{display:block;position:absolute;z-index:1250;left:-10%;right:-10%;bottom:-6vh;height:24vh;border-radius:50% 50% 0 0 / 40% 40% 0 0;background:linear-gradient(#ffffff,#f1f4f8);box-shadow:0 -12px 40px -16px #1d2b4a40}
+.wheel{position:absolute;left:24%;bottom:-17vh;width:min(46vh,380px);fill:none;stroke:#d5dbe3;stroke-width:12}
+.wheel .hub{fill:#e4e8ee;stroke:none}
+.gps{position:absolute;left:50%;top:3.2vh;display:flex;gap:14px;align-items:center;width:330px;padding:12px 16px 12px 12px;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 12px 30px -18px #1d2b4a55;transform:translateX(10%)}
+.gps-map{flex:none;width:96px;height:64px;border-radius:10px;background:#eef3fa}
+.gps-road{fill:none;stroke:#d5dde8;stroke-width:7;stroke-linecap:round}
+.gps-route{fill:none;stroke:var(--blue);stroke-width:7;stroke-linecap:round}
+.gps-car{fill:#fff;stroke:var(--blue);stroke-width:3}
+.gps-dest{fill:var(--green)}
+.gps-info small{display:block;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.gps-info b{display:block;font-size:22px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+.gps-info span{font-size:12px;color:var(--muted)}
+
+.drive.live .destination{display:grid;position:absolute;z-index:1280;left:50%;top:30vh;width:max-content;max-width:calc(100vw - 48px);justify-items:center;gap:6px;padding:26px 40px;border-radius:20px;background:#fff;border:1px solid #bfe5d1;box-shadow:0 30px 60px -30px #1d2b4a55;text-align:center;opacity:0;transform:translate(-50%,16px) scale(.96);transition:opacity .5s,transform .6s var(--spring)}
+.drive.live .destination.on{opacity:1;transform:translate(-50%,0)}
+.destination span{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--green)}
+.destination b{font-size:clamp(30px,4vw,48px);font-weight:700;letter-spacing:-.04em;color:var(--ink)}
+
+@media(max-width:700px){
+  .drive.live .nav-card{top:76px;padding:12px 14px}
+  .nav-card b{font-size:18px}.nav-card span#navTitle{font-size:14px}.nav-card small{font-size:12px}
+  .nav-arrow{width:36px;height:36px;font-size:18px}
+  .wheel{display:none}
+  .gps{left:50%;width:320px;max-width:calc(100vw - 32px);transform:translateX(-50%)}
+  .drive.live .dash{height:20vh;left:-30%;right:-30%}
+  .drive.live .drive-intro{top:14vh;padding:0 24px}
+  .sign b{font-size:28px}
+}
