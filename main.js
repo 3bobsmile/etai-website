@@ -236,7 +236,7 @@
     const stepToward = () => {
       if (shown === target) { stepTimer = null; return; }
       shown += shown < target ? 1 : -1; applyStep(shown);
-      stepTimer = setTimeout(stepToward, shown < target ? 280 : 90);
+      stepTimer = setTimeout(stepToward, shown < target ? 280 : 180);
     };
     function assemble() {
       const on = !reduced && wide();
@@ -244,7 +244,7 @@
       if (!on) { target = shown = STEPS; applyStep(STEPS); return; }
       const r = frame.getBoundingClientRect();
       const p = clamp((innerHeight * .92 - r.top) / (innerHeight * .7));
-      target = Math.max(shown, p <= 0 ? 0 : Math.min(STEPS, 1 + Math.floor(p / .13)));
+      target = p <= 0 ? 0 : Math.min(STEPS, 1 + Math.floor(p / .13));
       if (!stepTimer && shown !== target) stepToward();
     }
     applyStep(0);
