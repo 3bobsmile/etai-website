@@ -4,19 +4,39 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
-  <title>ETAi — Know when your AI work will be done</title>
-  <meta name="description" content="ETAi tracks your Codex sessions, shows live progress, and estimates when your work will be done.">
+  <title>ETAi — Know when your Codex task is done</title>
+  <meta name="description" content="ETAi gives every Codex task an estimated finish time and tells you when it's done.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  <script>document.documentElement.classList.add('js')</script>
+  <script>
+    (function(){var r=document.documentElement;r.classList.add('js');
+      try{if(!sessionStorage.getItem('etai-loaded')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){r.classList.add('loading');setTimeout(function(){r.classList.remove('loading');r.classList.add('ready')},7000);}}catch(e){}})();
+  </script>
 </head>
 <body>
+  <!-- Loading screen: the page load is treated like a task with an ETA -->
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="ticket">
+      <div class="ticket-head"><span class="logo">ETA<span>i</span></span><span class="ticket-id">Task #0001</span></div>
+      <div class="t-row"><span>Task</span><b>Load etai.studio</b><em>OK</em></div>
+      <div class="t-row"><span>Source</span><b>Your browser</b><em>OK</em></div>
+      <div class="t-row"><span>Estimate</span><b class="num">1.6 s</b><em>OK</em></div>
+      <div class="t-big num" id="ldLeft">1.6s</div>
+      <div class="t-bar"><span id="ldBar"></span></div>
+      <div class="t-foot num"><span id="ldStatus">Running</span><span id="ldPct">0%</span></div>
+      <div class="stamp"><span>✓</span>Arrived</div>
+    </div>
+  </div>
+
   <header class="topbar">
     <nav class="wrap" aria-label="Main navigation">
       <a class="logo" href="./" aria-label="ETAi home">ETA<span>i</span></a>
-      <div class="navlinks"><a href="about.html">About</a><a href="#contact">Contact</a></div>
+      <div class="nav-right">
+        <span class="page-eta" title="Time left to the end of this page"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><line class="hand" x1="8" y1="8" x2="8" y2="3.5"/></svg><span class="num" id="pageEta">1:30 left</span></span>
+        <div class="navlinks"><a href="about.html">About</a><a href="#contact">Contact</a></div>
+      </div>
     </nav>
   </header>
 
@@ -24,10 +44,10 @@
     <!-- Hero -->
     <section class="hero" id="top">
       <div class="wrap hero-intro">
-        <p class="eyebrow" data-reveal><span class="dot"></span>Coming soon for Codex</p>
-        <h1 data-reveal style="--d:80ms">Your work,<br><span class="hl">at a glance.</span></h1>
-        <p class="lede" data-reveal style="--d:160ms">ETAi tracks your Codex sessions and tells you how long they’ll take — so you can stop watching the terminal.</p>
-        <form class="waitlist" id="waitlistForm" data-reveal style="--d:240ms" novalidate>
+        <p class="pill-label intro-item">Beta · opening soon</p>
+        <h1><span class="line"><span>Ask Codex.</span></span><span class="line"><span class="blue">Know when it’s done.</span></span></h1>
+        <p class="lede intro-item">ETAi gives every Codex task an estimated finish time, and tells you the moment it’s done.</p>
+        <form class="waitlist intro-item" id="waitlistForm" novalidate>
           <input type="hidden" name="_subject" value="New ETAi waitlist signup">
           <input type="hidden" name="_template" value="table">
           <div class="honeypot" aria-hidden="true"><input name="_honey" tabindex="-1" autocomplete="off"></div>
@@ -35,116 +55,134 @@
           <input id="waitlistEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
           <button class="btn btn-blue" type="submit">Join the waitlist</button>
         </form>
-        <p class="form-msg" id="waitlistMsg" aria-live="polite" data-reveal style="--d:300ms">We’ll email you once when the beta opens. That’s it.</p>
+        <p class="form-msg intro-item" id="waitlistMsg" aria-live="polite">One email when the beta opens. Nothing else.</p>
       </div>
 
-      <div class="wrap hero-shot" data-reveal style="--d:200ms">
-        <div class="shot" id="shot">
-          <div class="app" aria-label="ETAi workspace preview">
-            <aside class="app-side" aria-hidden="true">
-              <div class="logo">ETA<span>i</span></div>
-              <div class="app-search">⌕  Search conversations</div>
-              <div class="app-item on">All conversations</div>
-              <div class="app-label">Projects</div>
-              <div class="app-item">career-ops</div>
-              <div class="app-item">research</div>
-              <div class="app-item">etai-website</div>
-              <div class="app-foot">Local Codex · connected</div>
+      <div class="wrap stage intro-item" id="stage">
+        <!-- Floating Codex composer -->
+        <div class="codex" id="codex">
+          <div class="codex-top"><span class="dots"><i></i><i></i><i></i></span><b>Codex</b><span class="codex-model">gpt-6.1-sol · high</span></div>
+          <form class="codex-form" id="codexForm">
+            <label class="honeypot" for="codexInput">Task for Codex</label>
+            <input id="codexInput" maxlength="48" autocomplete="off" placeholder="Ask Codex to do something…">
+            <button type="submit" aria-label="Send to Codex">↑</button>
+          </form>
+          <p class="codex-hint" id="codexHint">Type a task and press Enter. ETAi picks it up.</p>
+        </div>
+
+        <!-- ETAi app replica -->
+        <div class="ui-frame" id="uiFrame">
+          <div class="ui" id="ui" aria-label="ETAi app preview">
+            <aside class="ui-side" aria-hidden="true">
+              <div class="logo ui-logo">ETA<span>i</span></div>
+              <div class="ui-search"><span>⌕</span>Search conversations<kbd>/</kbd></div>
+              <div class="ui-all"><span>◌</span>All conversations<b class="num">817</b></div>
+              <div class="ui-label"><span>Projects ⌄</span><b>12</b></div>
+              <ul class="ui-projects">
+                <li>career-ops<b>16</b></li><li>DIGREE<b>7</b></li><li>DIGREE-integrated<b>6</b></li><li>erics<b>7</b></li><li>ET.ai<b>4</b></li><li>ETAI<b>8</b></li><li>MorrowLab<b>4</b></li><li>observer-sessions<b>738</b></li><li>Other sessions<b>8</b></li>
+              </ul>
+              <div class="ui-label"><span>Recent conversations</span><b>◷</b></div>
+              <div class="ui-recent"><i></i>Codex runtime data check<span>✓</span></div>
+              <div class="ui-side-foot">
+                <p class="ui-live"><i></i>Codex · Live local records</p>
+                <div class="ui-user"><span class="avatar">LC</span><div><b>Local Codex</b><small>This computer</small></div><span>›</span></div>
+              </div>
             </aside>
-            <div class="app-main">
-              <div class="app-bar"><span>Local Codex › <b>Overview</b></span><span class="chip"><i></i>Live</span></div>
-              <div class="app-title"><div><h3>Keep your work in sight.</h3><p>We’ll watch the clock.</p></div></div>
-              <div class="board">
-                <div class="col"><div class="col-head">Tracking <span class="count">1</span></div>
-                  <article class="card"><strong>Plan full-stack development</strong><p>Waiting for the next request</p><div class="card-foot">7 tasks observed</div></article>
+            <div class="ui-main">
+              <div class="ui-top">
+                <span class="ui-crumbs">Local Codex <i>›</i> <b>Overview</b></span>
+                <div class="ui-tools"><span class="ui-chip">✧ Live sessions · Runtime ETA</span><span class="ui-btn">▢ Mini popup</span><span class="ui-icon">☾</span><span class="ui-icon">?</span><span class="ui-icon">⚙</span><span class="avatar">LC</span></div>
+              </div>
+              <div class="ui-body">
+                <div class="ui-head">
+                  <div><p class="ui-kicker">A little clarity, a little more time</p><h3>Overview</h3><p class="ui-sub">Keep an eye on the work that matters. We’ll watch the clock.</p></div>
+                  <span class="ui-refresh">↻ Refresh</span>
                 </div>
-                <div class="col" id="heroRunningCol"><div class="col-head">In progress <span class="count" id="heroRunCount">2</span></div>
-                  <article class="card running" id="heroCard"><strong>Build the ETAi landing page</strong><span class="status" id="heroStatus">Running</span>
-                    <div class="metrics"><div><small>Estimated total</small><b class="num">5 min</b></div><div><small>Progress</small><b class="num" id="heroPct">72%</b></div></div>
-                    <div class="bar"><span id="heroBar" style="width:72%"></span></div>
-                    <div class="card-foot num" id="heroElapsed">3m 36s elapsed</div>
-                  </article>
-                  <article class="card running"><strong>Write API integration tests</strong><span class="status">Running</span></article>
-                </div>
-                <div class="col" id="heroDoneCol"><div class="col-head">Completed <span class="count" id="heroDoneCount">0</span></div>
-                  <div class="empty" id="heroEmpty">✓<br>Finished work<br>will land here.</div>
+                <div class="ui-summary"><span>▥ <b>Task board</b></span><span class="sep"></span><span class="num" id="uiSummary">4 tracked · 1 running</span><span class="ui-filter">≡ All projects ⌄</span></div>
+                <div class="ui-board">
+                  <div class="ui-col" id="colTrack">
+                    <div class="ui-col-head"><span class="ic">◎</span>Tracking<span class="ui-count">1</span><span class="end">+</span></div>
+                    <article class="tcard"><div class="tcard-title">Plan full-stack development<span class="kebab">⋮</span></div><p class="tcard-sub">Waiting for the next request</p><div class="tcard-foot">◎ 7 tasks observed</div></article>
+                    <div class="ui-drop"><b>+</b>Drag a conversation here<small>or click to choose from your sidebar</small></div>
+                    <p class="ui-col-note">▯ Only tracked conversations get estimates</p>
+                  </div>
+                  <div class="ui-col" id="colRun">
+                    <div class="ui-col-head"><span class="ic">↻</span>In progress<span class="ui-count" id="runCount">1</span></div>
+                    <div class="ui-list"></div>
+                    <p class="ui-col-note">✧ Runtime estimates · experimental</p>
+                  </div>
+                  <div class="ui-col" id="colDone">
+                    <div class="ui-col-head"><span class="ic ok">✓</span>Completed<span class="ui-count" id="doneCount">2</span><span class="end">⋮</span></div>
+                    <div class="ui-list"></div>
+                    <p class="ui-col-note">✓ Finished requests, right where you need them</p>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
-        <p class="shot-caption">Interface preview · times shown are illustrative</p>
+
+        <!-- Mini popup notification -->
+        <div class="mini-pop" id="miniPop" role="status" aria-live="polite">
+          <div class="mini-top"><span class="logo">ETA<span>i</span></span><span>Mini popup · just now</span></div>
+          <div class="mini-body"><span class="tick">✓</span><div><b id="miniTitle">Task</b><small id="miniTime">Done</small></div></div>
+        </div>
+
+        <div class="stage-foot">
+          <span>Interactive preview · times are illustrative</span>
+          <button class="ff" id="ffBtn" type="button"><span class="ff-fill"></span><span class="ff-label"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 3.5v9l6.5-4.5zM8 3.5v9l6.5-4.5z"/></svg>Hold to fast-forward time</span></button>
+        </div>
       </div>
     </section>
 
-    <!-- How it works: scroll-driven story -->
-    <section class="story" id="how" aria-label="How ETAi works">
-      <div class="story-sticky">
-        <div class="wrap story-grid">
-          <div class="story-copy">
-            <p class="eyebrow">How it works</p>
-            <h2>Hit enter.<br>Then look away.</h2>
-            <ol class="steps">
-              <li class="step on"><h3><small>01</small>Track a session</h3><p>Pick the Codex conversations you care about. ETAi keeps them in one place.</p></li>
-              <li class="step"><h3><small>02</small>See how long it’ll take</h3><p>Live progress and an estimated finish time, updated while the work runs.</p></li>
-              <li class="step"><h3><small>03</small>Know the moment it’s done</h3><p>Finished work moves to Completed, and you get a heads-up.</p></li>
-            </ol>
-          </div>
-          <div class="stage" id="stage" data-state="tracking" aria-hidden="true">
-            <div class="session">
-              <span class="tracked-badge">+ Now tracking</span>
-              <div class="session-top"><span>Codex · etai-website</span><span class="pill" id="storyPill">Tracking</span></div>
-              <h4>Refactor the auth module</h4>
-              <div class="big-left"><b class="num" id="storyLeft">~5:00</b><span id="storyLeftLabel">estimated</span></div>
-              <div class="bar"><span id="storyBar"></span></div>
-              <div class="session-stats">
-                <div><small>Estimated total</small><b class="num">~5 min</b></div>
-                <div><small>Elapsed</small><b class="num" id="storyElapsed">0:00</b></div>
-                <div><small>Progress</small><b class="num" id="storyPct">0%</b></div>
+    <!-- How it works: horizontal ride -->
+    <section class="ride" id="how" aria-label="How ETAi works" data-panel="0">
+      <div class="ride-sticky">
+        <div class="ride-hud wrap">
+          <span>How it works</span>
+          <div class="ride-progress"><i></i><i></i><i></i></div>
+          <span class="num" id="rideCount">01 / 03</span>
+        </div>
+        <div class="ride-track" id="rideTrack">
+          <article class="panel p1">
+            <div class="wrap panel-grid">
+              <div><span class="panel-num">01</span><h2>Type in Codex.</h2><p>Nothing new to learn. Keep using Codex the way you already do. ETAi picks up each task on its own.</p></div>
+              <div class="panel-vis">
+                <div class="codex codex-xl">
+                  <div class="codex-top"><span class="dots"><i></i><i></i><i></i></span><b>Codex</b><span class="codex-model">gpt-6.1-sol · high</span></div>
+                  <div class="codex-typed"><span id="rideType"></span><i class="caret"></i></div>
+                  <div class="codex-send">↵ Enter</div>
+                </div>
+                <div class="picked" id="ridePicked"><span class="logo">ETA<span>i</span></span>Picked up · estimating…</div>
               </div>
             </div>
-            <div class="toast"><span class="tick">✓</span><div><b>Refactor the auth module</b><small>Finished in 4m 58s</small></div></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Try it -->
-    <section class="try" id="try">
-      <div class="wrap">
-        <div class="section-head" data-reveal>
-          <p class="eyebrow">Try it</p>
-          <h2>Give it a task.<br>Watch it move.</h2>
-          <p>Pick a request below, or type your own, and follow it from start to finish.</p>
-        </div>
-        <div class="try-panel" data-reveal style="--d:120ms">
-          <div class="try-controls">
-            <label for="tryInput">What should Codex do?</label>
-            <form class="try-form" id="tryForm">
-              <input class="field" id="tryInput" maxlength="60" placeholder="e.g. Add dark mode to the settings page" autocomplete="off">
-              <button class="btn" type="submit">Track it →</button>
-            </form>
-            <div class="try-chips" id="tryChips">
-              <button type="button">Fix the flaky CI build</button>
-              <button type="button">Write tests for the API</button>
-              <button type="button">Refactor the auth module</button>
-              <button type="button">Migrate the database schema</button>
+          </article>
+          <article class="panel p2">
+            <div class="wrap panel-grid">
+              <div><span class="panel-num">02</span><h2>Get an arrival time.</h2><p>Every task gets an estimated finish time, and the clock keeps running while Codex works.</p></div>
+              <div class="panel-vis">
+                <div class="ring">
+                  <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="ring-bg" cx="100" cy="100" r="88"/><circle class="ring-fg" id="ringFg" cx="100" cy="100" r="88"/></svg>
+                  <div class="ring-center"><b class="num" id="ringLeft">06:12</b><span>left</span></div>
+                </div>
+                <div class="ring-meta num"><span>Estimated total <b>~6 min</b></span><span>Progress <b id="ringPct">0%</b></span></div>
+              </div>
             </div>
-          </div>
-          <div class="try-board board">
-            <div class="col" data-col="tracking"><div class="col-head">Tracking <span class="count">0</span></div><div class="list"></div><div class="empty">Pick a task above<br>to start tracking.</div></div>
-            <div class="col" data-col="running"><div class="col-head">In progress <span class="count">0</span></div><div class="list"></div><div class="empty">Nothing running yet.</div></div>
-            <div class="col" data-col="done"><div class="col-head">Completed <span class="count">0</span></div><div class="list"></div><div class="empty">✓<br>Done work lands here.</div></div>
-          </div>
-          <p class="try-foot">Demo runs 40× faster than real time · estimates are illustrative.</p>
+          </article>
+          <article class="panel p3">
+            <div class="wrap panel-grid">
+              <div><span class="panel-num">03</span><h2>Come back when it lands.</h2><p>Finished tasks move to Completed, and a mini popup lets you know. No more checking in.</p></div>
+              <div class="panel-vis">
+                <svg class="check" viewBox="0 0 120 120" aria-hidden="true"><circle id="checkCircle" cx="60" cy="60" r="54"/><path id="checkPath" d="M36 62 L53 78 L86 44"/></svg>
+                <div class="done-big num">Done in 6m 12s</div>
+                <div class="mini-pop static" id="rideMini">
+                  <div class="mini-top"><span class="logo">ETA<span>i</span></span><span>Mini popup · just now</span></div>
+                  <div class="mini-body"><span class="tick">✓</span><div><b>Add rate limiting to the API</b><small>Finished in 6m 12s</small></div></div>
+                </div>
+              </div>
+            </div>
+          </article>
         </div>
-      </div>
-    </section>
-
-    <!-- Why -->
-    <section class="why" aria-label="Why ETAi">
-      <div class="wrap">
-        <p class="why-text" id="whyText">AI agents now work for minutes, sometimes hours. <em>ETAi tells you how long,</em> so you can stop watching the screen and get back to your day.</p>
       </div>
     </section>
 
@@ -153,8 +191,8 @@
       <div class="wrap contact-grid">
         <div data-reveal>
           <p class="eyebrow">Contact</p>
-          <h2>Say hello.</h2>
-          <p>Questions, feedback, or want to help shape the beta? Send us a note. We read everything.</p>
+          <h2>Get in touch.</h2>
+          <p>Questions or feedback? Leave a message and we’ll reply by email.</p>
         </div>
         <form class="contact-form" id="contactForm" data-reveal style="--d:120ms">
           <input type="hidden" name="_subject" value="New message from etai.studio">
@@ -162,7 +200,7 @@
           <div class="honeypot" aria-hidden="true"><input name="_honey" tabindex="-1" autocomplete="off"></div>
           <div><label for="cName">Name</label><input class="field" id="cName" name="name" autocomplete="name" required></div>
           <div><label for="cEmail">Email</label><input class="field" id="cEmail" name="email" type="email" autocomplete="email" required></div>
-          <div class="full"><label for="cMsg">Message</label><textarea class="field" id="cMsg" name="message" required placeholder="What’s on your mind?"></textarea></div>
+          <div class="full"><label for="cMsg">Message</label><textarea class="field" id="cMsg" name="message" required></textarea></div>
           <div class="full actions"><button class="btn" type="submit">Send message</button><p class="form-msg" id="contactMsg" aria-live="polite"></p></div>
         </form>
       </div>
@@ -172,8 +210,6 @@
   <footer class="footer">
     <div class="wrap"><a class="logo" href="./">ETA<span>i</span></a><span>© 2026 ETAi</span></div>
   </footer>
-
-  <div class="toasts" id="toasts" aria-live="polite"></div>
   <script src="main.js"></script>
 </body>
 </html>
