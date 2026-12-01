@@ -224,7 +224,7 @@
       else { dx = -520; dy = 260; r = -18; }
       el.classList.add('asm-piece');
       el.style.setProperty('--dx', dx.toFixed(0) + 'px'); el.style.setProperty('--dy', dy.toFixed(0) + 'px');
-      el.style.setProperty('--r', r.toFixed(1) + 'deg'); el.style.setProperty('--dl', i * 90 + 'ms');
+      el.style.setProperty('--r', (r * .15).toFixed(1) + 'deg'); el.style.setProperty('--dl', i * 90 + 'ms');
     }));
     const STEPS = waves.length + 1;                   // step 0 = nothing; step 1 = the empty frame
     let shown = 0, target = 0, stepTimer = null;
@@ -244,7 +244,7 @@
       if (!on) { target = shown = STEPS; applyStep(STEPS); return; }
       const r = frame.getBoundingClientRect();
       const p = clamp((innerHeight * .92 - r.top) / (innerHeight * .7));
-      target = p <= 0 ? 0 : Math.min(STEPS, 1 + Math.floor(p / .13));
+      target = Math.max(shown, p <= 0 ? 0 : Math.min(STEPS, 1 + Math.floor(p / .13)));
       if (!stepTimer && shown !== target) stepToward();
     }
     applyStep(0);
@@ -272,7 +272,7 @@
     });
     if (document.readyState !== 'complete') await Promise.race([new Promise(r => addEventListener('load', r, { once: true })), wait(2500)]);
     $('#ldLeft').textContent = 'Done';
-    $('#ldStatus').textContent = 'Arrived on time';
+    $('#ldStatus').textContent = 'Ready · on time';
     loader.classList.add('done');
     await wait(750);
     loader.classList.add('out');
@@ -315,7 +315,7 @@
   const rig = $('#passRig');
   if (rig) {
     const card = $('.pass', rig), ring = $('#holdRing');
-    const STAMPS = [['Arrived', 'green'], ['On time', 'blue'], ['Approved', 'green'], ['Done', 'blue']];
+    const STAMPS = [['On time', 'green'], ['Approved', 'blue'], ['Done', 'green'], ['Ready', 'blue']];
     let stampIdx = 0, holdTimer = null;
     card.addEventListener('pointerdown', e => {
       e.preventDefault();

@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="styles.css">
   <script>
     (function(){var r=document.documentElement;r.classList.add('js');
-      try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches){r.classList.add('loading');setTimeout(function(){r.classList.remove('loading');r.classList.add('ready')},7000);}}catch(e){}})();
+      try{var n=performance.getEntriesByType('navigation')[0],t=n&&n.type,inside=document.referrer&&new URL(document.referrer).origin===location.origin;if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&(t==='reload'||!inside)){r.classList.add('loading');setTimeout(function(){r.classList.remove('loading');r.classList.add('ready')},7000);}}catch(e){}})();
   </script>
 </head>
 <body>
@@ -26,7 +26,7 @@
       <div class="t-big num" id="ldLeft">1.6s</div>
       <div class="t-bar"><span id="ldBar"></span></div>
       <div class="t-foot num"><span id="ldStatus">Running</span><span id="ldPct">0%</span></div>
-      <div class="stamp"><span>✓</span>Arrived</div>
+      <div class="stamp"><span>✓</span>Ready</div>
     </div>
   </div>
 
@@ -55,7 +55,6 @@
           <button class="btn btn-blue" type="submit">Join the waitlist</button>
         </form>
         <p class="form-msg intro-item" id="waitlistMsg" aria-live="polite"></p>
-        <a class="scroll-cue intro-item" href="#stage" aria-label="Scroll to the preview"><span></span>See it in action</a>
       </div>
 
       <div class="wrap stage intro-item" id="stage">
