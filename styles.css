@@ -439,7 +439,7 @@ html.js.ready .stage.intro-item{transition-delay:.5s}
 .hold-ring.on{opacity:1;animation:holdFill .6s linear forwards}
 @keyframes holdFill{to{--hp:1}}
 
-.afternoon{padding:120px 0 80px;background:var(--paper)}
+.afternoon{padding:120px 0 40px;background:var(--paper)}
 .afternoon[data-tone=late]{background:#fbf3f0}
 .afternoon[data-tone=good]{background:#eef8f2}
 .afternoon{transition:background .6s}
@@ -450,14 +450,14 @@ html.js.ready .stage.intro-item{transition-delay:.5s}
 .afternoon[data-tone=late] .af-clock{color:#d9573a}
 .afternoon[data-tone=good] .af-clock{color:var(--green)}
 .af-label{margin-top:12px;font-size:14px;font-weight:600;color:var(--muted)}
-.log{list-style:none;margin:0;padding:22vh 0 26vh}
-.log-line{display:grid;grid-template-columns:72px 1fr;gap:20px;padding:28px 0;border-top:1px solid var(--line-2);opacity:.22;transition:opacity .5s,transform .5s var(--ease);transform:translateX(10px)}
+.log{list-style:none;margin:0;padding:16vh 0 4vh}
+.log-line{display:grid;grid-template-columns:72px 1fr;gap:20px;padding:9vh 0;border-top:1px solid var(--line-2);opacity:.22;transition:opacity .5s,transform .5s var(--ease);transform:translateX(10px)}
 .log-line.seen{opacity:.5;transform:none}
 .log-line.active{opacity:1}
 .log-line time{padding-top:4px;font-weight:700;font-size:15px;color:var(--blue);font-variant-numeric:tabular-nums}
 .log-line p{font-size:clamp(20px,2.1vw,26px);font-weight:600;letter-spacing:-.02em;color:var(--ink);line-height:1.35}
 .log-line.late time{color:#d9573a}
-.log-line.etai{margin-top:48px;padding:26px;border:1px solid #bfe5d1;border-radius:18px;background:#fff}
+.log-line.etai{margin:8vh 0 0;padding:26px;border:1px solid #bfe5d1;border-radius:18px;background:#fff}
 .log-line.etai time{color:var(--green)}
 
 .ticket-card{position:relative;padding:26px 26px 20px;border:1px solid var(--line);border-radius:18px;background:#fff;overflow:hidden;transition:transform .25s ease-out,box-shadow .3s}
@@ -481,7 +481,8 @@ html.js.ready .stage.intro-item{transition-delay:.5s}
   .afternoon .af-clock-wrap{background:var(--paper)}
   .afternoon[data-tone=late] .af-clock-wrap{background:#fbf3f0}.afternoon[data-tone=good] .af-clock-wrap{background:#eef8f2}
   .af-clock{margin-top:14px;font-size:76px}
-  .log{padding:8vh 0 30vh}
+  .log{padding:6vh 0 4vh}
+  .log-line{padding:7vh 0}
 }
 @media(max-width:700px){
   .pass-rig,.pass{width:320px}
