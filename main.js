@@ -356,22 +356,25 @@
     } else setActive(lines[lines.length - 1]);
   }
 
-  /* ---------- About: the drive (scroll = driving; reasons are road signs) ---------- */
+  /* ---------- About: the drive (scroll = driving; reasons are road signs + a HUD) ---------- */
   const drive = $('#drive');
   if (drive && !reduced) {
     drive.classList.add('live');
     const cv = $('#driveCanvas'), ctx = cv.getContext('2d'), signs = $$('.sign', drive);
     const N = signs.length, GAP = 26, FIRST = 20, CAM_H = 1.2;
     const signZ = signs.map((_, i) => FIRST + i * GAP);
-    const navTitle = $('#navTitle'), navDetail = $('#navDetail'), navDist = $('#navDist'), navCard = $('#navCard');
-    const route = $('#gpsRoute'), car = $('#gpsCar'), routeLen = route.getTotalLength();
+    const hud = $('#hud'), hudNum = $('#hudNum'), hudTitle = $('#hudTitle'), hudDetail = $('#hudDetail');
+    const navDist = $('#navDist'), navNext = $('#navNext'), spdEl = $('#spd'), spdArc = $('#spdArc');
+    const route = $('#gpsRoute'), car = $('#gpsCar'), routeLen = route.getTotalLength(), ARC = spdArc.getTotalLength();
     route.style.strokeDasharray = routeLen; route.style.strokeDashoffset = routeLen;
+    spdArc.style.strokeDasharray = ARC; spdArc.style.strokeDashoffset = ARC;
     let W = 0, H = 0, hy = 0, f = 1, xs = 1, mobile = false, panelH = signs.map(() => 120), READ_FAR = 7, READ_NEAR = 4.4;
 
+    const mobile0 = () => cv.getBoundingClientRect().width < 700;
     function size() {
       const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
       W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      hy = H * .42; f = (H - hy) / CAM_H; mobile = W < 700; xs = mobile ? .5 : 1;
+      hy = H * (mobile0() ? .46 : .5); f = (H - hy) / CAM_H; mobile = W < 700; xs = mobile ? .5 : 1;
       READ_FAR = mobile ? 4.6 : 7; READ_NEAR = mobile ? 3.2 : 4.4;
       panelH = signs.map(s => s.offsetHeight);
     }
@@ -403,22 +406,21 @@
       const sky = ctx.createLinearGradient(0, 0, 0, hy);
       sky.addColorStop(0, '#dfeaff'); sky.addColorStop(1, '#f7faff');
       ctx.fillStyle = sky; ctx.fillRect(0, 0, W, hy + 1);
-      // soft hills on the horizon
       ctx.fillStyle = '#e6eef9';
       [[.18, .16], [.42, .1], [.7, .14], [.92, .09]].forEach(([cx, h]) => { ctx.beginPath(); ctx.ellipse(W * cx, hy, W * .2, H * h, 0, Math.PI, 0); ctx.fill(); });
       const ground = ctx.createLinearGradient(0, hy, 0, H);
       ground.addColorStop(0, '#eef3f8'); ground.addColorStop(1, '#f6f8fb');
       ctx.fillStyle = ground; ctx.fillRect(0, hy, W, H - hy);
       const ZN = .9, ZF = 400;
-      quad(-3.4, 3.4, ZN, ZF, '#dde3ec');                       // road
-      quad(-3.4, -3.2, ZN, ZF, '#c3ccd8'); quad(3.2, 3.4, ZN, ZF, '#c3ccd8'); // edges
+      quad(-3.4, 3.4, ZN, ZF, '#dde3ec');
+      quad(-3.4, -3.2, ZN, ZF, '#c3ccd8'); quad(3.2, 3.4, ZN, ZF, '#c3ccd8');
       const DASH = 4, LEN = 1.7, off = d % DASH;
-      for (let k = 0; k < 60; k++) {                               // lane dashes
+      for (let k = 0; k < 60; k++) {
         const z0 = k * DASH - off; if (z0 + LEN < ZN) continue;
         const a = Math.max(z0, ZN), b = z0 + LEN;
         quad(-1.18, -1.06, a, b, '#ffffff'); quad(1.06, 1.18, a, b, '#ffffff');
       }
-      const POST = 7, poff = d % POST;                             // roadside posts
+      const POST = 7, poff = d % POST;
       for (let k = 0; k < 30; k++) {
         const z = k * POST - poff + 2; if (z < ZN) continue;
         [-5.2, 5.2].forEach(x => {
@@ -427,7 +429,6 @@
           ctx.fillRect(px(x, z) - w / 2, top, w, bot - top);
         });
       }
-      // horizon haze
       const haze = ctx.createLinearGradient(0, hy - 30, 0, hy + 60);
       haze.addColorStop(0, 'rgba(247,250,255,0)'); haze.addColorStop(.4, 'rgba(247,250,255,.9)'); haze.addColorStop(1, 'rgba(247,250,255,0)');
       ctx.fillStyle = haze; ctx.fillRect(0, hy - 30, W, 90);
@@ -449,6 +450,15 @@
       return active;
     }
 
+    // Speedometer follows how fast you're scrolling (slow while reading, fast between signs).
+    let lastD = 0, lastT = performance.now(), target = 0, shown = 0, spinning = false;
+    function speedLoop() {
+      target *= .93; shown += (target - shown) * .14;
+      spdEl.textContent = Math.round(shown);
+      spdArc.style.strokeDashoffset = ARC * (1 - Math.min(1, shown / 140));
+      if (shown > .5 || target > .5) raf(speedLoop); else { spinning = false; spdEl.textContent = '0'; spdArc.style.strokeDashoffset = ARC; }
+    }
+
     let lastActive = -2;
     function update() {
       const r = drive.getBoundingClientRect();
@@ -458,20 +468,32 @@
       draw(d);
       const active = placeSigns(d);
       $('#driveIntro').style.opacity = 1 - clamp((p - .015) / .045);
-      navCard.classList.toggle('on', p > .04 && p < .9);
+
+      const now = performance.now(), v = Math.abs(d - lastD) / (Math.max(16, now - lastT) / 1000);
+      lastD = d; lastT = now;
+      target = Math.min(140, Math.max(target, v * 7));
+      if (!spinning) { spinning = true; raf(speedLoop); }
+
+      const zA = active >= 0 ? signZ[active] - d : Infinity;
+      hud.classList.toggle('on', active >= 0 && p > .05 && zA < READ_FAR + 9);
       if (active !== lastActive) {
         lastActive = active;
-        if (active >= 0) { navTitle.textContent = $('b', signs[active]).textContent; navDetail.textContent = $('small', signs[active]).textContent; }
-        else { navTitle.textContent = 'Destination ahead'; navDetail.textContent = 'Your time, back.'; }
-        navCard.classList.remove('pop'); navCard.offsetHeight; navCard.classList.add('pop');
+        if (active >= 0) {
+          hudNum.textContent = `${pad(active + 1)} / ${pad(N)}`;
+          hudTitle.textContent = $('b', signs[active]).textContent;
+          hudDetail.textContent = $('small', signs[active]).textContent;
+          hud.classList.remove('swap'); hud.offsetHeight; hud.classList.add('swap');
+          navNext.textContent = $('b', signs[active]).textContent;
+        } else navNext.textContent = 'Destination: your time, back';
       }
       if (active >= 0) {
-        const z = signZ[active] - d, m = Math.max(0, Math.round((z - READ_FAR) * 25 / 10) * 10);
+        const m = Math.max(0, Math.round((zA - READ_FAR) * 25 / 10) * 10);
         navDist.textContent = m <= 0 ? 'Now' : `${m} m`;
       } else navDist.textContent = `${Math.max(0, Math.round((1 - p) * 2400 / 10) * 10)} m`;
+
       const left = 1 - p;
-      $('#gpsEta').textContent = left < .03 ? 'You’re here' : `ETA ${Math.max(1, Math.ceil(left * 4))} min`;
-      $('#gpsDist').textContent = `${(left * 2.4).toFixed(1)} km · Your time, back`;
+      $('#gpsEta').textContent = left < .03 ? 'Now' : `${Math.max(1, Math.ceil(left * 4))} min`;
+      $('#gpsDist').textContent = `${(left * 2.4).toFixed(1)} km left`;
       route.style.strokeDashoffset = routeLen * (1 - p);
       const pt = route.getPointAtLength(routeLen * p); car.setAttribute('cx', pt.x); car.setAttribute('cy', pt.y);
       $('#destination').classList.toggle('on', p > .92);
