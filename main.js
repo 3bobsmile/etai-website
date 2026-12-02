@@ -360,7 +360,7 @@
   const drive = $('#drive');
   if (drive && !reduced) {
     drive.classList.add('live');
-    const cv = $('#driveCanvas'), ctx = cv.getContext('2d'), signs = $$('.sign', drive);
+    const cv = $('#driveCanvas'), ctx = cv.getContext('2d'), signs = $$('.sign', drive), sticky = $('.drive-sticky', drive);
     const N = signs.length, GAP = 26, FIRST = 20, CAM_H = 1.2;
     const signZ = signs.map((_, i) => FIRST + i * GAP);
     const hud = $('#hud'), hudNum = $('#hudNum'), hudTitle = $('#hudTitle'), hudDetail = $('#hudDetail');
@@ -468,6 +468,8 @@
       draw(d);
       const active = placeSigns(d);
       $('#driveIntro').style.opacity = 1 - clamp((p - .015) / .045);
+      // The car pulls up as the drive starts and parks before the section scrolls away.
+      sticky.style.setProperty('--car', (ease(clamp(p / .035)) * (1 - ease(clamp((p - .95) / .045)))).toFixed(3));
 
       const now = performance.now(), v = Math.abs(d - lastD) / (Math.max(16, now - lastT) / 1000);
       lastD = d; lastT = now;
@@ -502,6 +504,37 @@
     addEventListener('resize', resize);
     resize();
     scrollFns.push(update);
+  }
+
+  /* ---------- About: one continuous backdrop + chapter marker ---------- */
+  const chapters = $$('main > section[data-bg]');
+  if (chapters.length) {
+    document.body.classList.add('tinted');
+    const TONES = { late: '#fbf3f0', good: '#eef8f2' };
+    const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+    const chEl = $('#chapter'), chNum = $('#chNum'), chName = $('#chName'), bar = $('#readBar');
+    let lastCh = '01';
+    if (chNum) odo(chNum, '01');
+    scrollFns.push(() => {
+      // Mix each section's colour by how much of the screen it fills.
+      const vh = innerHeight, mix = [0, 0, 0]; let total = 0, cur = chapters[0];
+      chapters.forEach(s => {
+        const r = s.getBoundingClientRect(), w = Math.min(r.bottom, vh) - Math.max(r.top, 0);
+        if (r.top <= vh * .45) cur = s;
+        if (w <= 0) return;
+        rgb(TONES[s.dataset.tone] || s.dataset.bg).forEach((v, i) => { mix[i] += v * w; });
+        total += w;
+      });
+      if (total) root.style.setProperty('--pg', `rgb(${mix.map(v => Math.round(v / total)).join(',')})`);
+      if (!chEl) return;
+      chEl.classList.toggle('on', scrollY > 8);
+      if (cur.dataset.ch !== lastCh || chName.textContent !== cur.dataset.name) {
+        lastCh = cur.dataset.ch; odo(chNum, lastCh); chName.textContent = cur.dataset.name;
+        chEl.classList.remove('swap'); chEl.offsetHeight; chEl.classList.add('swap');
+      }
+      const max = root.scrollHeight - vh;
+      bar.style.transform = `scaleX(${max > 0 ? clamp(scrollY / max).toFixed(4) : 0})`;
+    });
   }
 
   /* ---------- About: tickets tilt toward the pointer ---------- */

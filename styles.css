@@ -586,3 +586,33 @@ html.js.ready .stage.intro-item{transition-delay:.5s}
   .drive.live .drive-intro{top:14vh;padding:0 24px}
   .sign b{font-size:30px}
 }
+
+/* ---------- About: one page, one flow ---------- */
+/* The page colour blends between sections as you scroll, so there are no hard edges. */
+.about.tinted{background:var(--pg,#fff);transition:background-color .5s ease}
+.tinted main>section,.tinted main>section[data-tone]{background:transparent}
+.tinted .topbar{background:color-mix(in srgb,var(--pg,#fff) 92%,transparent);transition:border-color .2s,background-color .5s ease}
+.tinted .tk-perf:before,.tinted .tk-perf:after{background:var(--pg,var(--paper));transition:background-color .5s ease}
+.drive{z-index:0}
+
+/* Chapter marker + reading progress in the header */
+.topbar nav{position:relative}
+.chapter{position:absolute;left:50%;top:50%;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;line-height:1;color:var(--muted);white-space:nowrap;opacity:0;transform:translate(-50%,-30%);transition:opacity .4s,transform .4s var(--ease);pointer-events:none}
+.chapter.on{opacity:1;transform:translate(-50%,-50%)}
+.chapter .num{color:var(--blue);font-weight:700;font-variant-numeric:tabular-nums}
+.chapter i{font-style:normal;color:var(--faint)}
+.chapter b{margin-left:4px;font-weight:600;color:var(--ink)}
+.chapter.swap b{animation:hudIn .5s var(--ease)}
+.read-bar{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--blue);transform:scaleX(0);transform-origin:left;pointer-events:none}
+
+/* The drive fades in from the page and back out of it; the car pulls up and parks. */
+.drive.live .drive-canvas{-webkit-mask-image:linear-gradient(transparent,#000 18%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 18%,#000 70%,transparent)}
+.drive.live .dash,.drive.live .cockpit,.drive.live .wheel{opacity:var(--car,1);translate:0 calc((1 - var(--car,1)) * 90px)}
+
+@media(max-width:899px){
+  .tinted .afternoon .af-clock-wrap,.tinted .afternoon[data-tone] .af-clock-wrap{background:var(--pg);transition:background-color .5s ease}
+}
+@media(max-width:700px){
+  .chapter{display:none}
+  .drive.live .drive-canvas{-webkit-mask-image:linear-gradient(transparent,#000 16%,#000 78%,transparent);mask-image:linear-gradient(transparent,#000 16%,#000 78%,transparent)}
+}

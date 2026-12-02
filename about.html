@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=202612010056">
+  <link rel="stylesheet" href="styles.css?v=202612012300">
   <script>
     (function(){var r=document.documentElement;r.classList.add('js');
       try{var n=performance.getEntriesByType('navigation')[0],t=n&&n.type,inside=document.referrer&&new URL(document.referrer).origin===location.origin;if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&(t==='reload'||!inside)){r.classList.add('loading');setTimeout(function(){r.classList.remove('loading');r.classList.add('ready')},7000);}}catch(e){}})();
@@ -31,13 +31,15 @@
   <header class="topbar">
     <nav class="wrap" aria-label="Main navigation">
       <a class="logo" href="./" aria-label="ETAi home">ETA<span>i</span></a>
+      <div class="chapter" id="chapter" aria-hidden="true"><span class="num" id="chNum">01</span><i>/ 04</i><b id="chName">About</b></div>
       <div class="navlinks"><a href="about.html" aria-current="page">About</a><a href="./#contact">Contact</a></div>
     </nav>
+    <span class="read-bar" id="readBar" aria-hidden="true"></span>
   </header>
 
   <main>
     <!-- 01: hero with a hanging project pass -->
-    <section class="ab-hero">
+    <section class="ab-hero" data-bg="#ffffff" data-ch="01" data-name="About">
       <div class="wrap ab-hero-grid">
         <div class="ab-hero-copy">
           <p class="sheet" data-reveal><b>01</b> / 04 · About</p>
@@ -77,11 +79,11 @@
     <div class="hold-ring" id="holdRing" aria-hidden="true"></div>
 
     <!-- 02: the problem, told as a log -->
-    <section class="afternoon" id="afternoon">
+    <section class="afternoon" id="afternoon" data-bg="#f6f7f9" data-ch="02" data-name="The problem">
       <div class="wrap af-grid">
         <div class="af-clock-wrap">
-          <p class="sheet"><b>02</b> / 04 · The problem</p>
-          <h2>A familiar afternoon.</h2>
+          <p class="sheet" data-reveal><b>02</b> / 04 · The problem</p>
+          <h2 data-reveal style="--d:80ms">A familiar afternoon.</h2>
           <div class="af-clock num" id="aClock" aria-hidden="true">00:00</div>
           <p class="af-label" id="aClockLabel">Elapsed</p>
         </div>
@@ -98,13 +100,13 @@
     </section>
 
     <!-- 03: why, as a drive (navigation predicts arrival; ETAi predicts when work is done) -->
-    <section class="drive" id="drive" aria-labelledby="driveTitle">
+    <section class="drive" id="drive" aria-labelledby="driveTitle" data-bg="#f2f6fc" data-ch="03" data-name="Why">
       <div class="drive-sticky">
         <canvas class="drive-canvas" id="driveCanvas" aria-hidden="true"></canvas>
         <div class="drive-intro" id="driveIntro">
-          <p class="sheet"><b>03</b> / 04 · Why</p>
-          <h2 id="driveTitle">Why we’re building it</h2>
-          <span class="drive-hint">Scroll to drive ↓</span>
+          <p class="sheet" data-reveal><b>03</b> / 04 · Why</p>
+          <h2 id="driveTitle" data-reveal style="--d:80ms">Why we’re building it</h2>
+          <span class="drive-hint" data-reveal style="--d:160ms">Scroll to drive ↓</span>
         </div>
         <div class="hud" id="hud" aria-hidden="true">
           <span class="hud-num num" id="hudNum">01 / 05</span>
@@ -150,7 +152,7 @@
     </section>
 
     <!-- 04: values as tickets -->
-    <section class="values">
+    <section class="values" data-bg="#f6f7f9" data-ch="04" data-name="What we care about">
       <div class="wrap">
         <div class="section-head" data-reveal>
           <p class="sheet"><b>04</b> / 04 · What we care about</p>
@@ -176,7 +178,7 @@
       </div>
     </section>
 
-    <section class="about-cta">
+    <section class="about-cta" data-bg="#ffffff" data-ch="04" data-name="What we care about">
       <div class="wrap" data-reveal>
         <h2>We’re just getting started.</h2>
         <p>ETAi is in early development, starting with Codex. Join the waitlist or tell us what you’d want from it.</p>
@@ -188,6 +190,6 @@
   <footer class="footer">
     <div class="wrap"><a class="logo" href="./">ETA<span>i</span></a><span>© 2026 ETAi</span></div>
   </footer>
-  <script src="main.js?v=202612010056"></script>
+  <script src="main.js?v=202612012300"></script>
 </body>
 </html>
